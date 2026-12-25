@@ -215,6 +215,8 @@
     "pipelineStages": "Etapas do pipeline",
     "providerDefault": "Padrão do provedor",
     "run": "Executar",
+    "runAll": "Executar tudo",
+    "runAllProcessing": "Executar todas as páginas",
     "runProcessing": "Executar processamento",
     "scope": "Escopo",
     "scopeShort": {
@@ -345,9 +347,9 @@
     "discord": "Discord",
     "donate": "Doar",
     "edit": "Editar",
-    "export": "Exportar projeto",
-    "exportSelected": "Exportar páginas selecionadas",
-    "feedback": "Enviar feedback",
+    "exportPng": "Exportar PNG…",
+    "exportPsd": "Exportar PSD…",
+    "exportText": "Exportar texto…",
     "file": "Arquivo",
     "find": "Localizar",
     "fit": "Ajustar à janela",
@@ -417,16 +419,18 @@
     "title": "Saída da tradução"
   },
   "phase": {
-    "detect": "Detecção",
-    "inpaint": "Preenchimento",
-    "recognize": "OCR",
-    "translate": "Tradução"
+    "detection": "Detecção",
+    "inpainting": "Preenchimento",
+    "ocr": "OCR",
+    "scene": "Cena",
+    "translation": "Tradução"
   },
   "phaseDescription": {
-    "detect": "Localiza o texto na página.",
-    "inpaint": "Reconstrói a arte após remover o texto.",
-    "recognize": "Lê o texto dentro de cada região.",
-    "translate": "Converte o texto original para o idioma de destino."
+    "detection": "Localiza o texto na página.",
+    "inpainting": "Reconstrói a arte após remover o texto.",
+    "ocr": "Lê o texto dentro de cada região.",
+    "scene": "Descreve quem aparece, onde está e o que acontece.",
+    "translation": "Converte o texto original para o idioma de destino."
   },
   "psd": {
     "background": "Plano de fundo",
@@ -551,12 +555,11 @@
       "model": "Modelo",
       "modelLabel": "Modelo de {{stage}}",
       "options": {
-        "dilation": "Dilatação da máscara",
-        "dilationDescription": "Expande cada máscara além dos glifos.",
-        "dilationPixels": "Pixels",
-        "onomatopoeia": "Onomatopeias",
-        "onomatopoeiaDescription": "Detecta efeitos sonoros e cria blocos de texto para eles.",
-        "onomatopoeiaThreshold": "Limite de onomatopeias",
+        "bubbleThreshold": "Limite de balão",
+        "mangaReadingOrder": "Ordem de leitura de mangá",
+        "mangaReadingOrderDescription": "Lê da direita para a esquerda na mesma linha visual e depois de cima para baixo.",
+        "negativePrompt": "Prompt negativo",
+        "panelThreshold": "Limite de quadro",
         "prompt": "Prompt",
         "promptDescription": "Aplica-se apenas a modelos generativos.",
         "style": "Detecção de estilo",

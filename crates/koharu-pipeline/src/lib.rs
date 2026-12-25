@@ -15,10 +15,18 @@ pub use config::PipelineConfig;
 pub use error::{Error, Result};
 pub use event::{Event, Outcome, RunId};
 pub use pipeline::Pipeline;
-pub use request::{Area, Onto, Request, Stage, Target};
+pub use progress::{Progress, ProgressSink};
+pub use report::{Committer, Report, RunStatus, StageOutput};
+pub use request::{InpaintingMask, Operation, Request, StopToken};
+pub use resources::{DeviceResources, ResourceSnapshot};
+pub use scope::{Bounds, Scope};
+pub use stage::Stage;
 pub use stages::{
-    detect::{Detector, DetectorConfig, Thresholds},
-    inpaint::{Inpainter, InpainterConfig},
-    recognize::{Recognizer, RecognizerConfig},
-    translate::TranslatorConfig,
+    Flux2KleinConfig, KoharuLayoutRFDetrSeg2XLConfig, LayoutReadingOrder, RoremMixedConfig,
 };
+
+use images::ImageCache;
+use model_cell::ModelCell;
+
+#[cfg(test)]
+mod tests;

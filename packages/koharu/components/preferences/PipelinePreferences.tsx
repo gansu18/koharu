@@ -25,13 +25,13 @@ import type {
 } from '@koharu/ipc/protocol'
 import { Badge } from '@koharu/ui/components/badge'
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@koharu/ui/components/collapsible'
-import { Popover, PopoverContent, PopoverTrigger } from '@koharu/ui/components/popover'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@koharu/ui/components/select'
 import { Switch } from '@koharu/ui/components/switch'
-import { Textarea } from '@koharu/ui/components/textarea'
 
 type StageName = 'detect' | 'recognize' | 'inpaint' | 'translate'
 
@@ -213,86 +213,61 @@ function Stage({
   children?: ReactNode
 }) {
   const { t } = useTranslation()
-  return (
-    <PreferenceSection
-      title={t(`settings.pipeline.stages.${stage}.title`)}
-      description={t(`settings.pipeline.stages.${stage}.description`)}
-    >
-      <PreferenceRow title={t('settings.pipeline.model')}>{model}</PreferenceRow>
-      {children}
-    </PreferenceSection>
-  )
-}
-
-function ModelSelect<Model extends Detector | Recognizer | Inpainter>({
-  stage,
-  value,
-  names,
-  onChange,
-}: {
-  stage: Exclude<StageName, 'translate'>
-  value: Model
-  names: Record<Model, string>
-  onChange: (model: Model) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <Choice
-      value={value}
-      choices={names}
-      label={t('settings.pipeline.modelLabel', {
-        stage: t(`settings.pipeline.stages.${stage}.title`),
-      })}
-      onChange={onChange}
-    />
-  )
-}
-
-/** The translator's model, any provider's, labelled with where it runs. */
-function TranslatorModel({
-  value,
-  models,
-  label,
-  onChange,
-}: {
-  value: string
-  models: Model[]
-  label: string
-  onChange: (model: string) => void
-}) {
-  const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        type='button'
-        aria-label={label}
-        className='flex min-h-8 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-2.5 py-1 text-[11px] transition-colors outline-none hover:bg-foreground/[0.03] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
-      >
-        <span className='flex min-w-0 flex-1 items-center gap-2 text-left'>
-          {value && (
-            <Badge variant='outline' className='shrink-0 px-1.5 py-0 text-[9px] font-medium'>
-              {vendorName(vendorOf(value), t)}
-            </Badge>
-          )}
-          <span className='min-w-0 wrap-anywhere'>
-            {modelName(models, value) || t('inference.noModel')}
-          </span>
-        </span>
-        <ChevronDown className='size-3.5 shrink-0 text-muted-foreground' />
-      </PopoverTrigger>
-      <PopoverContent
-        align='start'
-        sideOffset={4}
-        className='w-(--anchor-width) min-w-64 gap-0 overflow-hidden p-1'
-      >
-        <ModelPicker
-          value={value}
-          models={models}
-          onSelect={(reference) => {
-            onChange(reference)
-            setOpen(false)
-          }}
+  switch (model.model) {
+    case 'koharu-layout-rfdetr-seg-2xl':
+      return (
+        <div className='grid gap-3'>
+          <div className='grid grid-cols-3 gap-2'>
+            <NumberField
+              label={t('settings.pipeline.options.textThreshold')}
+              value={model.text_threshold ?? null}
+              min={0}
+              max={1}
+              step={0.05}
+              onChange={(text_threshold) => onChange({ ...model, text_threshold })}
+            />
+            <NumberField
+              label={t('settings.pipeline.options.bubbleThreshold')}
+              value={model.bubble_threshold ?? null}
+              min={0}
+              max={1}
+              step={0.05}
+              onChange={(bubble_threshold) => onChange({ ...model, bubble_threshold })}
+            />
+            <NumberField
+              label={t('settings.pipeline.options.panelThreshold')}
+              value={model.panel_threshold ?? null}
+              min={0}
+              max={1}
+              step={0.05}
+              onChange={(panel_threshold) => onChange({ ...model, panel_threshold })}
+            />
+          </div>
+          <div className='flex items-center justify-between gap-3'>
+            <div className='min-w-0'>
+              <p className='text-[10px] text-muted-foreground'>
+                {t('settings.pipeline.options.mangaReadingOrder')}
+              </p>
+              <p className='mt-0.5 text-[10px] leading-4 text-muted-foreground'>
+                {t('settings.pipeline.options.mangaReadingOrderDescription')}
+              </p>
+            </div>
+            <Switch
+              aria-label={t('settings.pipeline.options.mangaReadingOrder')}
+              checked={model.reading_order !== 'document'}
+              onCheckedChange={(manga) =>
+                onChange({ ...model, reading_order: manga ? 'manga' : 'document' })
+              }
+            />
+          </div>
+        </div>
+      )
+    case 'flux2-klein':
+      return (
+        <TextField
+          label={t('settings.pipeline.options.prompt')}
+          value={model.prompt ?? 'Remove the text and reconstruct the background.'}
+          onChange={(prompt) => onChange({ ...model, prompt })}
         />
       </PopoverContent>
     </Popover>

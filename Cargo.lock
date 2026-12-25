@@ -5672,11 +5672,11 @@ name = "koharu"
 version = "0.128.0"
 dependencies = [
  "clap",
- "indoc",
- "koharu-desktop",
- "koharu-sentry",
- "libc",
- "machine-uid",
+ "console",
+ "koharu-app",
+ "koharu-metrics",
+ "koharu-pipeline",
+ "log",
  "rfd",
  "sentry",
  "serde_json",

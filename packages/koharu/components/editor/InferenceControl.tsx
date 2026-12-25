@@ -75,6 +75,19 @@ export function InferenceControl({
         {running ? <Square className='size-3 fill-current' /> : <Play className='size-3' />}
         <span>{running ? t('inference.stop') : t('inference.run')}</span>
       </Button>
+      {!running && (
+        <Button
+          type='button'
+          size='sm'
+          variant='ghost'
+          className='rounded-lg px-2.5 text-[11px]'
+          disabled={disabled}
+          aria-label={t('inference.runAllProcessing')}
+          onClick={() => onRun('project', stages)}
+        >
+          <span>{t('inference.runAll')}</span>
+        </Button>
+      )}
     </div>
   )
 }
@@ -253,20 +266,43 @@ function RuntimeSelector({
         )}
 
         {view === 'stages' && (
-          <MenuPanel title={t('inference.pipelineStages')} onBack={() => setView('root')}>
-            <div className='grid min-w-0 gap-0.5'>
-              {pipelineStages.map((stage) => (
-                <SelectorOption
-                  key={stage}
-                  value={stage}
-                  label={t(`phase.${stage}`)}
-                  detail={t(`phaseDescription.${stage}`)}
-                  selected={stages.includes(stage)}
-                  onSelect={toggleStage}
-                />
-              ))}
-            </div>
-          </MenuPanel>
+          <SelectorPanel title={t('inference.pipelineStages')} onBack={() => setView('root')}>
+            <SelectorOption
+              value='detection'
+              label={t('phase.detection')}
+              detail={t('phaseDescription.detection')}
+              selected={stages.includes('detection')}
+              onSelect={toggleStage}
+            />
+            <SelectorOption
+              value='ocr'
+              label={t('phase.ocr')}
+              detail={t('phaseDescription.ocr')}
+              selected={stages.includes('ocr')}
+              onSelect={toggleStage}
+            />
+            <SelectorOption
+              value='scene'
+              label={t('phase.scene')}
+              detail={t('phaseDescription.scene')}
+              selected={stages.includes('scene')}
+              onSelect={toggleStage}
+            />
+            <SelectorOption
+              value='translation'
+              label={t('phase.translation')}
+              detail={t('phaseDescription.translation')}
+              selected={stages.includes('translation')}
+              onSelect={toggleStage}
+            />
+            <SelectorOption
+              value='inpainting'
+              label={t('phase.inpainting')}
+              detail={t('phaseDescription.inpainting')}
+              selected={stages.includes('inpainting')}
+              onSelect={toggleStage}
+            />
+          </SelectorPanel>
         )}
 
         {view === 'output' && translator && (

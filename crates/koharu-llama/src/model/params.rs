@@ -159,7 +159,7 @@ pub struct LlamaModelParams {
     kv_overrides: Vec<koharu_llama_sys::llama_model_kv_override>,
     buft_overrides: Vec<koharu_llama_sys::llama_model_tensor_buft_override>,
     devices: Pin<Box<[koharu_llama_sys::ggml_backend_dev_t; LLAMA_CPP_MAX_DEVICES]>>,
-    tensor_split: Vec<f32>,
+    tensor_split: Pin<Box<[f32; LLAMA_CPP_MAX_DEVICES]>>,
     progress_callback: Option<Box<dyn FnMut(f32) -> bool>>,
 }
 
@@ -173,6 +173,7 @@ impl Debug for LlamaModelParams {
             .field("use_mlock", &self.use_mlock())
             .field("split_mode", &self.split_mode())
             .field("devices", &self.devices)
+            .field("tensor_split", &&*self.tensor_split)
             .field("kv_overrides", &"vec of kv_overrides")
             .finish()
     }
@@ -529,42 +530,21 @@ impl LlamaModelParams {
         self
     }
 
-    /// Sets each device's share of the model, parallel to
-    /// [`with_devices`](Self::with_devices).
+    /// Sets per-device offload proportions. llama.cpp copies `llama_max_devices()` values,
+    /// so this owns a full buffer rather than a shorter slice.
     ///
-    /// Shares are relative, so they need not sum to one. An empty slice clears the split and
-    /// restores llama.cpp's default, which distributes in proportion to free memory. The
-    /// slice is padded with zeroes to `llama_max_devices()`, as the C API requires.
-    ///
-    /// The pointer handed to llama.cpp addresses the `Vec`'s heap buffer, not this struct, so
-    /// it survives the moves that builder chaining performs.
-    ///
-    /// # Errors
-    /// Returns `LlamaCppError::MaxDevicesExceeded` if `split` is longer than
-    /// `llama_max_devices()`.
-    pub fn with_tensor_split(mut self, split: &[f32]) -> Result<Self, LlamaCppError> {
-        if split.is_empty() {
-            self.tensor_split.clear();
-            self.params.tensor_split = null::<f32>();
-            return Ok(self);
-        }
-        let max_devices = crate::max_devices();
-        if split.len() > max_devices {
-            return Err(LlamaCppError::MaxDevicesExceeded(max_devices));
-        }
-        self.tensor_split.clear();
-        self.tensor_split.extend_from_slice(split);
-        self.tensor_split.resize(max_devices, 0.0);
-        self.params.tensor_split = self.tensor_split.as_ptr();
-        Ok(self)
-    }
-
-    /// Each device's share of the model, as last set by
-    /// [`with_tensor_split`](Self::with_tensor_split). Empty when the split is llama.cpp's
-    /// free-memory default.
+    /// A non-zero split skips llama.cpp's default split-by-free-VRAM path. That path
+    /// divides by the sum of free bytes; when CUDA reports 0 free (common after another
+    /// model is already resident) the split points become NaN and `devices.at` throws
+    /// `invalid vector subscript` on MSVC.
     #[must_use]
-    pub fn tensor_split(&self) -> &[f32] {
-        &self.tensor_split
+    pub fn with_tensor_split(mut self, splits: &[f32]) -> Self {
+        self.tensor_split = Box::pin([0.0; LLAMA_CPP_MAX_DEVICES]);
+        for (slot, &value) in self.tensor_split.iter_mut().zip(splits) {
+            *slot = value;
+        }
+        self.params.tensor_split = (*self.tensor_split).as_ptr();
+        self
     }
 
     /// sets `devices`
@@ -676,7 +656,7 @@ impl Default for LlamaModelParams {
                 buft: std::ptr::null_mut(),
             }],
             devices: Box::pin([std::ptr::null_mut(); 16]),
-            tensor_split: Vec::new(),
+            tensor_split: Box::pin([0.0; LLAMA_CPP_MAX_DEVICES]),
             progress_callback: None,
         }
     }

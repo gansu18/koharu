@@ -16,11 +16,31 @@ use tracing_subscriber::{Layer as _, filter::LevelFilter, layer::SubscriberExt a
 #[derive(clap::Parser)]
 #[command(version, about)]
 struct Cli {
-    /// Project files to open, and images, comic archives, and PDFs to import.
-    files: Vec<PathBuf>,
-    /// Marks the launch an elevated Koharu handed to Explorer on Windows.
-    #[arg(long, hide = true)]
-    de_elevated: bool,
+    #[command(subcommand)]
+    command: Option<Command>,
+}
+
+#[derive(clap::Subcommand)]
+enum Command {
+    /// Import each folder into a new project, process every page, and export its text.
+    Batch {
+        /// Folders of page images; each becomes its own project.
+        #[arg(required = true)]
+        inputs: Vec<std::path::PathBuf>,
+        /// Directory that receives one `<folder>.txt` per input.
+        #[arg(short, long)]
+        output: std::path::PathBuf,
+        /// Prepended to each folder name to form its project name.
+        #[arg(long, default_value = "")]
+        project_prefix: String,
+        /// Stages to run, in pipeline order regardless of how they are listed.
+        #[arg(
+            long,
+            value_delimiter = ',',
+            default_value = "detection,ocr,scene"
+        )]
+        stages: Vec<koharu_pipeline::Stage>,
+    },
 }
 
 #[tauri_runtime_cef::cef_entry_point]
@@ -35,7 +55,7 @@ fn main() {
         };
     }
 
-    // First, before the runtime and the arguments: see `sentry::initialize`.
+    let cli = Cli::parse();
     let _guard = sentry::initialize();
     let cli = Cli::parse();
     #[cfg(target_os = "windows")]
@@ -74,11 +94,27 @@ fn main() {
             ),
     )
     .expect("failed to set the global tracing subscriber");
-    let runtime = tokio::runtime::Builder::new_multi_thread()
-        .enable_all()
-        .build()
-        .expect("failed to start the async runtime");
-    let _runtime = runtime.enter();
-    koharu_desktop::run(tauri::generate_context!(), cli.files)
-        .expect("failed to run the desktop application");
+    match cli.command {
+        Some(Command::Batch {
+            inputs,
+            output,
+            project_prefix,
+            stages,
+        }) => {
+            let result = app::batch(app::Batch {
+                inputs,
+                output,
+                project_prefix,
+                stages,
+            })
+            .await;
+            koharu_metrics::shutdown();
+            if let Err(error) = result {
+                eprintln!("error: {error:#}");
+                std::process::exit(1);
+            }
+        }
+        None => tokio::task::block_in_place(|| app::run(tauri::generate_context!()))
+            .expect("failed to run the desktop application"),
+    }
 }

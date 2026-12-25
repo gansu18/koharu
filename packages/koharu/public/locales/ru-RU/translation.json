@@ -215,6 +215,8 @@
     "pipelineStages": "Этапы конвейера",
     "providerDefault": "По умолчанию у провайдера",
     "run": "Запустить",
+    "runAll": "Запустить всё",
+    "runAllProcessing": "Обработать все страницы",
     "runProcessing": "Запустить обработку",
     "scope": "Область",
     "scopeShort": {
@@ -345,9 +347,9 @@
     "discord": "Discord",
     "donate": "Поддержать",
     "edit": "Правка",
-    "export": "Экспорт проекта",
-    "exportSelected": "Экспорт выбранных страниц",
-    "feedback": "Отправить отзыв",
+    "exportPng": "Экспорт PNG…",
+    "exportPsd": "Экспорт PSD…",
+    "exportText": "Экспорт текста…",
     "file": "Файл",
     "find": "Найти",
     "fit": "Вписать в окно",
@@ -417,16 +419,18 @@
     "title": "Вывод перевода"
   },
   "phase": {
-    "detect": "Обнаружение",
-    "inpaint": "Восстановление",
-    "recognize": "OCR",
-    "translate": "Перевод"
+    "detection": "Обнаружение",
+    "inpainting": "Восстановление",
+    "ocr": "OCR",
+    "scene": "Сцена",
+    "translation": "Перевод"
   },
   "phaseDescription": {
-    "detect": "Находит текст на странице.",
-    "inpaint": "Восстанавливает рисунок после удаления текста.",
-    "recognize": "Считывает текст внутри каждой области.",
-    "translate": "Переводит исходный текст на целевой язык."
+    "detection": "Находит текст на странице.",
+    "inpainting": "Восстанавливает рисунок после удаления текста.",
+    "ocr": "Считывает текст внутри каждой области.",
+    "scene": "Описывает, кто изображён, где находится и что происходит.",
+    "translation": "Переводит исходный текст на целевой язык."
   },
   "psd": {
     "background": "Фон",
@@ -551,12 +555,11 @@
       "model": "Модель",
       "modelLabel": "Модель «{{stage}}»",
       "options": {
-        "dilation": "Расширение маски",
-        "dilationDescription": "Расширяет маску за глифы.",
-        "dilationPixels": "Пиксели",
-        "onomatopoeia": "Звукоподражания",
-        "onomatopoeiaDescription": "Находит звуковые эффекты и создаёт для них текстовые блоки.",
-        "onomatopoeiaThreshold": "Порог звукоподражаний",
+        "bubbleThreshold": "Порог пузыря",
+        "mangaReadingOrder": "Порядок чтения манги",
+        "mangaReadingOrderDescription": "Справа налево в одной визуальной строке, затем сверху вниз.",
+        "negativePrompt": "Негативный промпт",
+        "panelThreshold": "Порог панели",
         "prompt": "Промпт",
         "promptDescription": "Применяется только к генеративным моделям.",
         "style": "Определение стиля",

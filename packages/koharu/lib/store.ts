@@ -36,38 +36,17 @@ export interface CanvasBrush {
   diameter: number
   color: string
 }
-
-/** Where the page shows: a page point `p` sits at `p * zoom + (x, y)` in CSS pixels from the
- * canvas element's corner, turned `turn` degrees clockwise about `(about_x, about_y)`, as the
- * native canvas publishes it. */
-export interface Camera {
-  zoom: number
-  x: number
-  y: number
-  turn: number
-  about_x: number
-  about_y: number
-}
-
-/** The right pane's tabs. */
-export type Panel = 'layers' | 'story' | 'agent'
-export type PipelineScope = 'selected-pages' | 'project'
-export const pipelineStages: readonly Stage[] = ['detect', 'recognize', 'inpaint', 'translate']
-
-/** A pipeline run as the activity center shows it, from the pipeline's events. */
-export interface Job {
-  id: RunId
-  state: 'running' | 'done' | 'failed' | 'stopped'
-  /** The page stages done, of `total`. */
-  completed: number
-  total: number
-  /** The stage started last, and its page. */
-  stage: Stage | null
-  page: PageId | null
-  error: string | null
-  /** The pages a stage failed on. */
-  failed: PageId[]
-}
+export type InspectorSection = 'copy' | 'type' | 'layers'
+export type ShortcutAction = CanvasTool | 'fit'
+export type Shortcuts = Record<ShortcutAction, string>
+export type PipelineScope = 'page' | 'selected-pages' | 'project'
+export const pipelineStages: readonly Stage[] = [
+  'detection',
+  'ocr',
+  'scene',
+  'translation',
+  'inpainting',
+]
 
 interface KoharuStore {
   initialized: boolean
@@ -151,77 +130,58 @@ interface KoharuStore {
   dismissDownload: (id: number) => void
 }
 
-export const useKoharuStore = create<KoharuStore>()(
-  persist(
-    (set) => ({
-      initialized: false,
-      jobs: {},
-      downloads: {},
-      camera: null,
-      selectionBounds: null,
-      fitScale: null,
-      area: null,
-      typing: null,
-      picked: null,
-      selectedLayers: [],
-      canvasSelection: [],
-      selectedPages: [],
-      tool: 'select',
-      brush: { diameter: 48, color: '#FFFFFF' },
-      // Photoshop's defaults, as the canvas's.
-      wand: { tolerance: 32, contiguous: true, antialias: true },
-      stamp: { aligned: true },
-      panel: 'layers',
-      storyHover: null,
-      processingScope: 'project',
-      processingStages: [...pipelineStages],
-      settingsOpen: false,
-      settingsTab: 'appearance',
-      original: false,
-      rulers: false,
-      grid: { shown: false, snap: true, every: 100, subdivisions: 4 },
-      canvasColor: 'default',
-      customCanvasColor: '#808080',
-      shortcuts: {},
-      barPlace: null,
-      historyOpen: false,
-      galleryOpen: false,
-      reading: false,
-      loading: null,
-      selectPages: (selectedPages) => set({ selectedPages: [...new Set(selectedPages)] }),
-      showPanel: (panel) => set({ panel, storyHover: null }),
-      setStoryHover: (storyHover) => set({ storyHover }),
-      setProcessingScope: (processingScope) => set({ processingScope }),
-      setProcessingStages: (processingStages) => set({ processingStages }),
-      setSettingsOpen: (settingsOpen, settingsTab = 'appearance') =>
-        set({ settingsOpen, settingsTab }),
-      setOriginal: (original) => set({ original }),
-      setRulers: (rulers) => set({ rulers }),
-      setGrid: (grid) => set((state) => ({ grid: { ...state.grid, ...grid } })),
-      setCanvasColor: (canvasColor) => set({ canvasColor }),
-      setCustomCanvasColor: (customCanvasColor) => set({ customCanvasColor }),
-      setShortcuts: (shortcuts) => set({ shortcuts }),
-      setBarPlace: (barPlace) => set({ barPlace }),
-      setHistoryOpen: (historyOpen) => set({ historyOpen }),
-      setGalleryOpen: (galleryOpen) => set({ galleryOpen }),
-      setReading: (reading) => set({ reading }),
-      selectLayers: (selectedLayers) => set({ selectedLayers: [...new Set(selectedLayers)] }),
-      setTool: (tool) => set({ tool }),
-      setBrush: (brush) => set({ brush }),
-      setWand: (wand) => set((state) => ({ wand: { ...state.wand, ...wand } })),
-      setStamp: (stamp) => set((state) => ({ stamp: { ...state.stamp, ...stamp } })),
-      dismissJob: (id) =>
-        set((state) => {
-          const jobs = { ...state.jobs }
-          delete jobs[id]
-          return { jobs }
-        }),
-      dismissDownload: (id) =>
-        set((state) => {
-          const downloads = { ...state.downloads }
-          delete downloads[String(id)]
-          return { downloads }
-        }),
+export const defaultShortcuts: Shortcuts = {
+  select: 'v',
+  text: 't',
+  draw: 'b',
+  eraser: 'e',
+  color_picker: 'i',
+  remove: 'j',
+  pan: 'h',
+  fit: '0',
+}
+
+export const useKoharuStore = create<KoharuStore>()((set) => ({
+  initialized: false,
+  preferences: null,
+  translationModels: [],
+  resources: null,
+  jobs: {},
+  downloads: {},
+  camera: { zoom: 1, translation: [0, 0], fitted: true },
+  canvasPage: null,
+  canvasRevision: null,
+  canvasGeneration: 0,
+  canvasSize: [0, 0],
+  fitCanvasRequest: 0,
+  layerFrames: {},
+  selectedLayers: [],
+  selectedPages: [],
+  tool: 'select',
+  brush: { diameter: 48, color: '#111111' },
+  inspector: 'copy',
+  processingScope: 'page',
+  processingStages: ['detection', 'ocr', 'scene'],
+  settingsOpen: false,
+  shortcuts: defaultShortcuts,
+  selectPages: (selectedPages) => set({ selectedPages: [...new Set(selectedPages)] }),
+  showInspector: (inspector) => set({ inspector }),
+  setProcessingScope: (processingScope) => set({ processingScope }),
+  setProcessingStages: (processingStages) => set({ processingStages }),
+  setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+  selectLayers: (selectedLayers) => set({ selectedLayers: [...new Set(selectedLayers)] }),
+  setTool: (tool) => set({ tool }),
+  setBrush: (brush) => set({ brush }),
+  setShortcut: (action, key) =>
+    set((state) => ({
+      shortcuts: { ...state.shortcuts, [action]: key.toLowerCase().slice(0, 1) },
+    })),
+  requestCanvasFit: () => set((state) => ({ fitCanvasRequest: state.fitCanvasRequest + 1 })),
+  dismissJob: (id) =>
+    set((state) => {
+      const jobs = { ...state.jobs }
+      delete jobs[id]
+      return { jobs }
     }),
     {
       name: 'koharu.workspace',

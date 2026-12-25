@@ -215,6 +215,8 @@
     "pipelineStages": "Etapas del flujo",
     "providerDefault": "Predeterminado del proveedor",
     "run": "Ejecutar",
+    "runAll": "Ejecutar todo",
+    "runAllProcessing": "Ejecutar todas las páginas",
     "runProcessing": "Ejecutar procesamiento",
     "scope": "Ámbito",
     "scopeShort": {
@@ -345,9 +347,9 @@
     "discord": "Discord",
     "donate": "Donar",
     "edit": "Editar",
-    "export": "Exportar proyecto",
-    "exportSelected": "Exportar páginas seleccionadas",
-    "feedback": "Enviar comentarios",
+    "exportPng": "Exportar PNG…",
+    "exportPsd": "Exportar PSD…",
+    "exportText": "Exportar texto…",
     "file": "Archivo",
     "find": "Buscar",
     "fit": "Ajustar a la ventana",
@@ -417,16 +419,18 @@
     "title": "Salida de traducción"
   },
   "phase": {
-    "detect": "Detección",
-    "inpaint": "Relleno",
-    "recognize": "OCR",
-    "translate": "Traducción"
+    "detection": "Detección",
+    "inpainting": "Relleno",
+    "ocr": "OCR",
+    "scene": "Escena",
+    "translation": "Traducción"
   },
   "phaseDescription": {
-    "detect": "Localiza el texto en la página.",
-    "inpaint": "Reconstruye el dibujo tras eliminar el texto.",
-    "recognize": "Lee el texto dentro de cada región.",
-    "translate": "Convierte el texto original al idioma de destino."
+    "detection": "Localiza el texto en la página.",
+    "inpainting": "Reconstruye el dibujo tras eliminar el texto.",
+    "ocr": "Lee el texto dentro de cada región.",
+    "scene": "Describe quién aparece, dónde está y qué ocurre.",
+    "translation": "Convierte el texto original al idioma de destino."
   },
   "psd": {
     "background": "Fondo",
@@ -551,12 +555,11 @@
       "model": "Modelo",
       "modelLabel": "Modelo de {{stage}}",
       "options": {
-        "dilation": "Dilatación de la máscara",
-        "dilationDescription": "Amplía cada máscara más allá de sus glifos.",
-        "dilationPixels": "Píxeles",
-        "onomatopoeia": "Onomatopeyas",
-        "onomatopoeiaDescription": "Detecta los efectos de sonido y crea bloques de texto para ellos.",
-        "onomatopoeiaThreshold": "Umbral de onomatopeyas",
+        "bubbleThreshold": "Umbral de bocadillo",
+        "mangaReadingOrder": "Orden de lectura de manga",
+        "mangaReadingOrderDescription": "Lee de derecha a izquierda en la misma fila visual, luego de arriba abajo.",
+        "negativePrompt": "Indicación negativa",
+        "panelThreshold": "Umbral de viñeta",
         "prompt": "Indicación",
         "promptDescription": "Solo se aplica a los modelos generativos.",
         "style": "Detección de estilo",

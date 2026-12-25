@@ -7,7 +7,12 @@ description: '代码如何启动流水线任务、向渲染器请求页面，以
 
 ## 请求任务
 
-`koharu-pipeline` 接收一个请求：目标、一组阶段，以及可选的仅用于该次任务的设置。应用的按钮、画布和 Agent 都以这种方式启动任务。
+```mermaid
+flowchart LR
+  detection["检测"] --> ocr["OCR"] --> scene["场景"]
+  ocr --> translation["翻译"]
+  detection --> inpainting["图像修复"]
+```
 
 | 目标               | 阶段                            |
 | ------------------ | ------------------------------- |

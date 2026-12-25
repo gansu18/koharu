@@ -215,6 +215,8 @@
     "pipelineStages": "Pipeline stages",
     "providerDefault": "Provider default",
     "run": "Run",
+    "runAll": "Run all",
+    "runAllProcessing": "Run all pages",
     "runProcessing": "Run processing",
     "scope": "Scope",
     "scopeShort": {
@@ -345,9 +347,9 @@
     "discord": "Discord",
     "donate": "Donate",
     "edit": "Edit",
-    "export": "Export Project",
-    "exportSelected": "Export Selected Pages",
-    "feedback": "Send Feedback",
+    "exportPng": "Export PNG…",
+    "exportPsd": "Export PSD…",
+    "exportText": "Export Text…",
     "file": "File",
     "find": "Find",
     "fit": "Fit Window",
@@ -417,16 +419,18 @@
     "title": "Translation output"
   },
   "phase": {
-    "detect": "Detection",
-    "inpaint": "Inpainting",
-    "recognize": "OCR",
-    "translate": "Translation"
+    "detection": "Detection",
+    "inpainting": "Inpainting",
+    "ocr": "OCR",
+    "scene": "Scene",
+    "translation": "Translation"
   },
   "phaseDescription": {
-    "detect": "Locate text on the page.",
-    "inpaint": "Rebuild the artwork behind removed text.",
-    "recognize": "Read the text inside each region.",
-    "translate": "Convert source text to the target language."
+    "detection": "Locate text on the page.",
+    "inpainting": "Rebuild the artwork behind removed text.",
+    "ocr": "Read the text inside each region.",
+    "scene": "Describe who appears, where they are, and what is happening.",
+    "translation": "Convert source text to the target language."
   },
   "psd": {
     "background": "Background",
@@ -551,12 +555,11 @@
       "model": "Model",
       "modelLabel": "{{stage}} model",
       "options": {
-        "dilation": "Mask dilation",
-        "dilationDescription": "Grow each mask past its glyphs.",
-        "dilationPixels": "Pixels",
-        "onomatopoeia": "Onomatopoeia",
-        "onomatopoeiaDescription": "Detect sound effects and add text blocks for them.",
-        "onomatopoeiaThreshold": "Onomatopoeia threshold",
+        "bubbleThreshold": "Bubble threshold",
+        "mangaReadingOrder": "Manga reading order",
+        "mangaReadingOrderDescription": "Read right to left within the same visual row, then top to bottom.",
+        "negativePrompt": "Negative prompt",
+        "panelThreshold": "Panel threshold",
         "prompt": "Prompt",
         "promptDescription": "Applies only to generative models.",
         "style": "Style detection",

@@ -215,6 +215,8 @@
     "pipelineStages": "İşlem hattı aşamaları",
     "providerDefault": "Sağlayıcı varsayılanı",
     "run": "Çalıştır",
+    "runAll": "Tümünü çalıştır",
+    "runAllProcessing": "Tüm sayfaları çalıştır",
     "runProcessing": "İşlemeyi çalıştır",
     "scope": "Kapsam",
     "scopeShort": {
@@ -345,9 +347,9 @@
     "discord": "Discord",
     "donate": "Bağış yap",
     "edit": "Düzenle",
-    "export": "Projeyi Dışa Aktar",
-    "exportSelected": "Seçili Sayfaları Dışa Aktar",
-    "feedback": "Geri bildirim gönder",
+    "exportPng": "PNG Dışa Aktar…",
+    "exportPsd": "PSD Dışa Aktar…",
+    "exportText": "Metni Dışa Aktar…",
     "file": "Dosya",
     "find": "Bul",
     "fit": "Pencereye Sığdır",
@@ -417,16 +419,18 @@
     "title": "Çeviri çıktısı"
   },
   "phase": {
-    "detect": "Algılama",
-    "inpaint": "Doldurma",
-    "recognize": "OCR",
-    "translate": "Çeviri"
+    "detection": "Algılama",
+    "inpainting": "Doldurma",
+    "ocr": "OCR",
+    "scene": "Sahne",
+    "translation": "Çeviri"
   },
   "phaseDescription": {
-    "detect": "Sayfadaki metni bulur.",
-    "inpaint": "Metin kaldırıldıktan sonra çizimi yeniden oluşturur.",
-    "recognize": "Her bölgenin içindeki metni okur.",
-    "translate": "Kaynak metni hedef dile çevirir."
+    "detection": "Sayfadaki metni bulur.",
+    "inpainting": "Metin kaldırıldıktan sonra çizimi yeniden oluşturur.",
+    "ocr": "Her bölgenin içindeki metni okur.",
+    "scene": "Kimin, nerede ve ne yaptığını tarif eder.",
+    "translation": "Kaynak metni hedef dile çevirir."
   },
   "psd": {
     "background": "Arka plan",
@@ -551,12 +555,11 @@
       "model": "Model",
       "modelLabel": "{{stage}} modeli",
       "options": {
-        "dilation": "Maske genişletme",
-        "dilationDescription": "Maskeyi harflerin dışına genişletir.",
-        "dilationPixels": "Piksel",
-        "onomatopoeia": "Yansıma sözcükler",
-        "onomatopoeiaDescription": "Ses efektlerini algılar ve onlar için metin blokları oluşturur.",
-        "onomatopoeiaThreshold": "Yansıma sözcük eşiği",
+        "bubbleThreshold": "Konuşma balonu eşiği",
+        "mangaReadingOrder": "Manga okuma sırası",
+        "mangaReadingOrderDescription": "Aynı görsel satırda sağdan sola, sonra yukarıdan aşağı okur.",
+        "negativePrompt": "Negatif istem",
+        "panelThreshold": "Panel eşiği",
         "prompt": "İstem",
         "promptDescription": "Yalnızca üretken modellere uygulanır.",
         "style": "Stil algılama",
